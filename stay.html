@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Please Stay - Andrew & Gwen 🕷️💔</title>
+    <style>
+        :root {
+            --spidey-red: #ff2a3b;
+            --spidey-blue: #0055ff;
+            --spotify-green: #1DB954;
+            --deep-black: #05070c;
+        }
+        body {
+            margin: 0; padding: 0; background-color: var(--deep-black);
+            background: radial-gradient(circle at 50% 50%, transparent 20%, var(--deep-black) 80%),
+                        radial-gradient(ellipse at top left, rgba(255, 42, 59, 0.15), transparent 40%),
+                        radial-gradient(ellipse at bottom right, rgba(0, 85, 255, 0.15), transparent 40%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; user-select: none;
+        }
+        #particleCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .main-wrapper { position: relative; width: 100%; max-width: 520px; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
+        .text-container { text-align: center; margin-bottom: 20px; }
+        .please-stay { font-family: 'Impact', sans-serif; font-size: 3.5rem; color: var(--spidey-red); text-transform: uppercase; letter-spacing: 2px; margin: 0; animation: textGlowPulse 2s infinite alternate; text-shadow: 0 0 15px rgba(255, 42, 60, 0.6); }
+        .love-sad-text { font-size: 1.1rem; color: rgba(255, 255, 255, 0.75); font-style: italic; margin-top: 8px; letter-spacing: 1px; max-width: 400px; line-height: 1.4; }
+        .spotify-card { background: rgba(255, 255, 255, 0.98); border-radius: 30px; padding: 35px; width: 85%; box-shadow: 0 30px 60px rgba(0,0,0,0.8); position: relative; text-align: left; transition: all 0.4s ease; }
+        .song-header { display: flex; align-items: center; margin-bottom: 25px; }
+        .album-art { width: 75px; height: 75px; border-radius: 12px; background: url('https://images.unsplash.com/photo-1635805737707-575885ab0820?q=80&w=300&auto=format&fit=crop') no-repeat center center; background-size: cover; }
+        .song-details { margin-left: 15px; }
+        .song-title { font-size: 1.3rem; font-weight: 900; color: #111; margin: 0; }
+        .artist-name { font-size: 1rem; color: #555; margin: 4px 0 0 0; }
+        .lyrics-box { font-size: 1.45rem; font-weight: 800; line-height: 1.6; color: #000; margin-bottom: 25px; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(0,0,0,0.06); }
+        .spotify-logo { display: flex; align-items: center; font-size: 0.95rem; font-weight: bold; color: #000; }
+        .andrew-tag { font-family: 'Courier New', Courier, monospace; font-weight: 900; background: #111; color: #fff; padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; box-shadow: 2px 2px 0px var(--spidey-red); }
+        .play-btn { background: linear-gradient(135deg, var(--spidey-red), #99000c); color: white; border: none; padding: 14px 35px; border-radius: 50px; font-size: 1.1rem; font-weight: bold; text-transform: uppercase; cursor: pointer; margin-top: 25px; box-shadow: 0 10px 25px rgba(255, 42, 59, 0.4); z-index: 5; }
+        .audio-visualizer { display: flex; align-items: flex-end; gap: 4px; height: 35px; }
+        .bar { width: 4px; height: 4px; background-color: var(--spidey-red); border-radius: 2px; transition: height 0.1s; }
+        @keyframes textGlowPulse { 0% { transform: scale(1); } 100% { transform: scale(1.02); } }
+    </style>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <audio id="bgMusic" loop src="https://archive.org/download/phillip-phillips-gone-gone-gone/Phillip%20Phillips%20-%20Gone%2C%20Gone%2C%20Gone.mp3" type="audio/mpeg"></audio>
+
+    <div class="main-wrapper">
+        <div class="text-container">
+            <div class="please-stay">Please Stay</div>
+            <div class="love-sad-text">"Even in another universe, I would still look for you." 💔</div>
+        </div>
+
+        <div class="spotify-card">
+            <div class="song-header">
+                <div class="album-art"></div>
+                <div class="song-details">
+                    <h2 class="song-title">Gone, Gone, Gone</h2>
+                    <p class="artist-name">Phillip Phillips</p>
+                </div>
+            </div>
+            <div class="lyrics-box">
+                <div>Baby, I'm not movin' on</div>
+                <div>I'll love you long after you're gone</div>
+                <div style="color: var(--spidey-red);">For you, for you</div>
+            </div>
+            <div class="audio-visualizer">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+            <div class="card-footer">
+                <div class="spotify-logo">Spotify</div>
+                <div class="andrew-tag">AnDReW GaRFiELD</div>
+            </div>
+        </div>
+        <button class="play-btn" onclick="togglePlay()">Play Music 🕸️</button>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const bars = document.querySelectorAll('.bar');
+        let intervalId = null;
+        const targetStartTime = 48;
+
+        music.addEventListener('loadedmetadata', () => music.currentTime = targetStartTime);
+
+        function togglePlay() {
+            if (music.paused) {
+                if(music.currentTime < 40) music.currentTime = targetStartTime;
+                music.play().catch(e => {
+                    music.load();
+                    music.currentTime = targetStartTime;
+                    music.play();
+                });
+                document.querySelector('.play-btn').innerText = "Pause ⏸️";
+                intervalId = setInterval(() => {
+                    bars.forEach(bar => {
+                        bar.style.height = (Math.random() * 30 + 5) + 'px';
+                    });
+                }, 100);
+            } else {
+                music.pause();
+                document.querySelector('.play-btn').innerText = "Play Music 🕸️";
+                clearInterval(intervalId);
+                bars.forEach(bar => bar.style.height = '4px');
+            }
+        }
+        // Canvas Particles
+        const canvas = document.getElementById('particleCanvas'); const ctx = canvas.getContext('2d'); let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        class Particle {
+            constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.speed = Math.random()*1+0.5; this.size = Math.random()*5+2; }
+            draw() { ctx.fillStyle = 'rgba(255,42,59,0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); }
+            update() { this.y += this.speed; if (this.y > canvas.height) { this.y = -10; this.x = Math.random()*canvas.width; } }
+        }
+        for(let i=0; i<30; i++) particles.push(new Particle());
+        function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+        animate();
+    </script>
+</body>
+</html>
